@@ -1,0 +1,574 @@
+{
+  "Booster Amazing Volt Tackle": {
+    "id": 565374,
+    "setid": "jp/S4",
+    "title": "Amazing Volt Tackle Booster Pack"
+  },
+  "Booster Double Blaze": {
+    "id": 576913,
+    "setid": "jp/SM10",
+    "title": "Double Blaze Booster Pack"
+  },
+  "Booster Dragon Majesty": {
+    "id": 173392,
+    "note": "Representative image · confirm the packaging variant.",
+    "setid": "sm75",
+    "title": "Dragon Majesty Booster Pack"
+  },
+  "Booster Inferno X": {
+    "id": 655970,
+    "setid": "jp/M2",
+    "title": "Inferno X Booster Pack"
+  },
+  "Booster Miracle Twin": {
+    "id": 576916,
+    "setid": "jp/SM11",
+    "title": "Miracle Twin Booster Pack"
+  },
+  "Booster Sky Legend": {
+    "id": 576952,
+    "setid": "jp/SM10B",
+    "title": "Sky Legend Booster Pack"
+  },
+  "Booster Tag All Stars": {
+    "id": 576963,
+    "setid": "jp/SM12A",
+    "title": "TAG TEAM GX: Tag All Stars Booster Pack"
+  },
+  "Boîte Surprise – Évolutions Prismatiques": {
+    "id": 593466,
+    "setid": "sv8pt5",
+    "title": "Prismatic Evolutions Surprise Box"
+  },
+  "Bundle 30e Anniversaire – 6 boosters": {
+    "id": 704171,
+    "setid": "me55",
+    "title": "30th Celebration Booster Bundle"
+  },
+  "Case Flammes Fantasmagoriques – 10 ETB Dracaufeu": {
+    "id": 654170,
+    "setid": "me2",
+    "title": "Phantasmal Flames Elite Trainer Box Case"
+  },
+  "Case Premiers Partenaires – Série 1": {
+    "id": 673439,
+    "setid": "me55",
+    "title": "First Partner Illustration Collection Case (Series 1)"
+  },
+  "Case Étincelles Déferlantes – 10 ETB": {
+    "id": 565631,
+    "setid": "sv8",
+    "title": "Surging Sparks Elite Trainer Box Case"
+  },
+  "Coffret Alakazam ex": {
+    "id": 502006,
+    "setid": "sv3pt5",
+    "title": "151: Alakazam ex Collection"
+  },
+  "Coffret Amphinobi ex": {
+    "id": 704168,
+    "setid": "me55",
+    "title": "30th Celebration Greninja ex Box"
+  },
+  "Coffret Classeur – 151": {
+    "id": 502004,
+    "note": "Representative image · confirm the packaging variant.",
+    "setid": "sv3pt5",
+    "title": "151 Binder Collection"
+  },
+  "Coffret Classeur – 30e Anniversaire": {
+    "id": 704169,
+    "setid": "me55",
+    "title": "30th Celebration Binder Collection"
+  },
+  "Coffret Classeur – Évolutions Prismatiques": {
+    "id": 593356,
+    "setid": "sv8pt5",
+    "title": "Prismatic Evolutions Binder Collection"
+  },
+  "Coffret Dracaufeu V de Peter": {
+    "id": 242808,
+    "setid": "cel25",
+    "title": "Celebrations Collection [Lance's Charizard V]"
+  },
+  "Coffret Figurine Mew": {
+    "id": 704193,
+    "setid": "me55",
+    "title": "30th Celebration Figure Collection [Mew]"
+  },
+  "Coffret Figurine Mewtwo": {
+    "id": 704194,
+    "setid": "me55",
+    "title": "30th Celebration Figure Collection [Mewtwo]"
+  },
+  "Coffret Garde-de-Fer ex": {
+    "id": 516578,
+    "setid": "sv4",
+    "title": "Iron Valiant ex Box"
+  },
+  "Coffret Hyporoi ex": {
+    "id": 553001,
+    "setid": "sv6pt5",
+    "title": "Kingdra ex Special Illustration Collection"
+  },
+  "Coffret Morpeko V-UNION": {
+    "id": 516939,
+    "note": "Representative image · confirm the packaging variant.",
+    "setid": "swsh12pt5",
+    "title": "Morpeko V-UNION Premium Treasures Collection"
+  },
+  "Coffret Nymphali ex": {
+    "id": 704155,
+    "setid": "me55",
+    "title": "30th Celebration Sylveon ex Box"
+  },
+  "Coffret Pikachu V-UNION": {
+    "id": 244726,
+    "setid": "cel25",
+    "title": "Celebrations Pikachu V-Union Collection"
+  },
+  "Coffret Pikachu VMAX": {
+    "id": 454452,
+    "setid": "swsh12pt5",
+    "title": "Pikachu VMAX Special Collection"
+  },
+  "Coffret Poster – 30e Anniversaire": {
+    "id": 704153,
+    "setid": "me55",
+    "title": "30th Celebration Poster Collection"
+  },
+  "Coffret Premiers Partenaires – Série 2": {
+    "id": 688712,
+    "setid": "me55",
+    "title": "First Partner Illustration Collection (Series 2)"
+  },
+  "Coffret Premium Dracaufeu ex": {
+    "id": 516576,
+    "setid": "sv3",
+    "title": "Charizard ex Premium Collection"
+  },
+  "Coffret Premium Flâmigator ex": {
+    "id": 528080,
+    "setid": "sv4pt5",
+    "title": "Paldean Fates Premium Collection [Skeledirge ex]"
+  },
+  "Coffret Premium Léviator ex": {
+    "id": 526914,
+    "setid": "sv1",
+    "title": "Gyarados ex Premium Collection"
+  },
+  "Coffret Premium Miascarade ex": {
+    "id": 528079,
+    "setid": "sv4pt5",
+    "title": "Paldean Fates Premium Collection [Meowscarada ex]"
+  },
+  "Coffret Premium Métamorph": {
+    "id": 704189,
+    "setid": "me55",
+    "title": "30th Celebration Ditto Premium Collection"
+  },
+  "Coffret Premium Palmaval ex": {
+    "id": 528082,
+    "setid": "sv4pt5",
+    "title": "Paldean Fates Premium Collection [Quaquaval ex]"
+  },
+  "Coffret Puissance Obscure": {
+    "id": 558746,
+    "setid": "sv7",
+    "title": "Dark Powers ex Special Collection"
+  },
+  "Coffret Rugit-Lune ex": {
+    "id": 516577,
+    "setid": "sv4",
+    "title": "Roaring Moon ex Box"
+  },
+  "Coffret Superdofin ex": {
+    "id": 547129,
+    "setid": "sv6",
+    "title": "Palafin ex Box"
+  },
+  "Coffret Tournoi Premium – Lilie": {
+    "id": 626605,
+    "setid": "sv9",
+    "title": "Lillie Premium Tournament Collection Box"
+  },
+  "Coffret Zacian ex de Nabil": {
+    "id": 616303,
+    "setid": "sv9",
+    "title": "Hop's Zacian ex Box"
+  },
+  "Coffret Électhor ex": {
+    "id": 502007,
+    "setid": "sv3pt5",
+    "title": "151: Zapdos ex Collection"
+  },
+  "Coffret à pin’s Bulbizarre": {
+    "id": 275825,
+    "setid": "pgo",
+    "title": "Pokemon GO Pin Collection [Bulbasaur]"
+  },
+  "Coffret à pin’s Carapuce": {
+    "id": 275827,
+    "setid": "pgo",
+    "title": "Pokemon GO Pin Collection [Squirtle]"
+  },
+  "Coffret à pin’s Salamèche": {
+    "id": 275826,
+    "setid": "pgo",
+    "title": "Pokemon GO Pin Collection [Charmander]"
+  },
+  "Display Aventures Ensemble": {
+    "id": 610931,
+    "setid": "sv9",
+    "title": "Journey Together Booster Box"
+  },
+  "Display Bundle Flamme Blanche": {
+    "id": 630698,
+    "setid": "rsv10pt5",
+    "title": "White Flare Booster Bundle Display"
+  },
+  "Display Bundle Foudre Noire": {
+    "id": 630433,
+    "setid": "zsv10pt5",
+    "title": "Black Bolt Booster Bundle Display"
+  },
+  "Display Bundle Héros Transcendants – 10 bundles": {
+    "id": 692362,
+    "setid": "me2pt5",
+    "title": "Ascended Heroes Booster Bundle Display"
+  },
+  "Display Bundle Évolutions Prismatiques – 10 bundles": {
+    "id": 610317,
+    "setid": "sv8pt5",
+    "title": "Prismatic Evolutions Booster Bundle Display"
+  },
+  "Display Chaos Ascendant": {
+    "id": 684444,
+    "setid": "me4",
+    "title": "Chaos Rising Booster Box"
+  },
+  "Display Couronne Stellaire": {
+    "id": 557354,
+    "setid": "sv7",
+    "title": "Stellar Crown Booster Box"
+  },
+  "Display Evolution Céleste": {
+    "id": 242436,
+    "setid": "swsh7",
+    "title": "Evolving Skies Booster Box"
+  },
+  "Display Faille Paradoxe": {
+    "id": 512821,
+    "setid": "sv4",
+    "title": "Paradox Rift Booster Box"
+  },
+  "Display Flammes Fantasmagoriques": {
+    "id": 654137,
+    "setid": "me2",
+    "title": "Phantasmal Flames Booster Box"
+  },
+  "Display Flammes Obsidiennes": {
+    "id": 501257,
+    "setid": "sv3",
+    "title": "Obsidian Flames Booster Box"
+  },
+  "Display Forces Temporelles": {
+    "id": 536225,
+    "setid": "sv5",
+    "title": "Temporal Forces Booster Box"
+  },
+  "Display Mascarade Crépusculaire": {
+    "id": 543846,
+    "setid": "sv6",
+    "title": "Twilight Masquerade Booster Box"
+  },
+  "Display Méga-Évolution": {
+    "id": 644298,
+    "setid": "me1",
+    "title": "Mega Evolution Booster Box"
+  },
+  "Display Rivalités Destinées": {
+    "id": 624679,
+    "setid": "sv10",
+    "title": "Destined Rivals Booster Box"
+  },
+  "Display Règne Delta": {
+    "id": 712094,
+    "setid": "me6",
+    "title": "Delta Reign Booster Box"
+  },
+  "Display Écarlate et Violet – 18 boosters": {
+    "id": 649407,
+    "setid": "sv1",
+    "title": "Scarlet & Violet Half Booster Box"
+  },
+  "Display Écarlate et Violet – 36 boosters": {
+    "id": 476452,
+    "setid": "sv1",
+    "title": "Scarlet & Violet Booster Box"
+  },
+  "Display Étincelles Déferlantes": {
+    "id": 565606,
+    "setid": "sv8",
+    "title": "Surging Sparks Booster Box"
+  },
+  "Display Évolutions à Paldea": {
+    "id": 493975,
+    "setid": "sv2",
+    "title": "Paldea Evolved Booster Box"
+  },
+  "Duopack Pokémon Astres Radieux EB10 - Promo Oiseau Légendaire de Galar": {
+    "id": 279606,
+    "setid": "swsh10",
+    "title": "Enhanced 2-Pack Blister – Galarian Articuno, Zapdos & Moltres"
+  },
+  "Duopack Évoli": {
+    "id": 704148,
+    "note": "Representative image · confirm the packaging variant.",
+    "setid": "me55",
+    "title": "30th Celebration 2-Pack Blister"
+  },
+  "ETB 30e Anniversaire": {
+    "id": 704143,
+    "setid": "me55",
+    "title": "30th Celebration Elite Trainer Box"
+  },
+  "ETB Aventures Ensemble": {
+    "id": 610930,
+    "setid": "sv9",
+    "title": "Journey Together Elite Trainer Box"
+  },
+  "ETB Chaos Ascendant": {
+    "id": 684450,
+    "setid": "me4",
+    "title": "Chaos Rising Elite Trainer Box"
+  },
+  "ETB Couronne Stellaire": {
+    "id": 557350,
+    "setid": "sv7",
+    "title": "Stellar Crown Elite Trainer Box"
+  },
+  "ETB Célébrations": {
+    "id": 242811,
+    "setid": "cel25",
+    "title": "Celebrations Elite Trainer Box"
+  },
+  "ETB Destinées de Paldea – Mimiqui": {
+    "id": 528040,
+    "setid": "sv4pt5",
+    "title": "Paldean Fates Elite Trainer Box"
+  },
+  "ETB Fable Nébuleuse": {
+    "id": 552999,
+    "setid": "sv6pt5",
+    "title": "Shrouded Fable Elite Trainer Box"
+  },
+  "ETB Faille Paradoxe – Garde-de-Fer": {
+    "id": 512813,
+    "setid": "sv4",
+    "title": "Paradox Rift Elite Trainer Box [Iron Valiant]"
+  },
+  "ETB Faille Paradoxe – Rugit-Lune": {
+    "id": 512815,
+    "setid": "sv4",
+    "title": "Paradox Rift Elite Trainer Box [Roaring Moon]"
+  },
+  "ETB Flamme Blanche": {
+    "id": 630689,
+    "setid": "rsv10pt5",
+    "title": "White Flare Elite Trainer Box"
+  },
+  "ETB Flammes Fantasmagoriques – Dracaufeu": {
+    "id": 654136,
+    "setid": "me2",
+    "title": "Phantasmal Flames Elite Trainer Box"
+  },
+  "ETB Flammes Obsidiennes": {
+    "id": 501264,
+    "setid": "sv3",
+    "title": "Obsidian Flames Elite Trainer Box"
+  },
+  "ETB Forces Temporelles – Serpente-Eau": {
+    "id": 532845,
+    "setid": "sv5",
+    "title": "Temporal Forces Elite Trainer Box [Walking Wake]"
+  },
+  "ETB Forces Temporelles – Vert-de-Fer": {
+    "id": 532848,
+    "setid": "sv5",
+    "title": "Temporal Forces Elite Trainer Box [Iron Leaves ex]"
+  },
+  "ETB Foudre Noire": {
+    "id": 630686,
+    "setid": "zsv10pt5",
+    "title": "Black Bolt Elite Trainer Box"
+  },
+  "ETB Héros Transcendants – Dracolosse": {
+    "id": 668496,
+    "setid": "me2pt5",
+    "title": "Ascended Heroes Elite Trainer Box"
+  },
+  "ETB Mascarade Crépusculaire": {
+    "id": 543845,
+    "setid": "sv6",
+    "title": "Twilight Masquerade Elite Trainer Box"
+  },
+  "ETB Méga-Évolution – Gardevoir": {
+    "id": 644279,
+    "setid": "me1",
+    "title": "Mega Evolution Elite Trainer Box [Mega Gardevoir]"
+  },
+  "ETB Méga-Évolution – Lucario": {
+    "id": 648394,
+    "setid": "me1",
+    "title": "Mega Evolution Elite Trainer Box [Mega Lucario]"
+  },
+  "ETB Nuit Noire": {
+    "id": 692947,
+    "setid": "me5",
+    "title": "Pitch Black Elite Trainer Box"
+  },
+  "ETB Origine Perdue": {
+    "id": 277335,
+    "setid": "swsh11",
+    "title": "Lost Origin Elite Trainer Box"
+  },
+  "ETB Pokémon GO – Mewtwo": {
+    "id": 270708,
+    "setid": "pgo",
+    "title": "Pokemon GO Elite Trainer Box"
+  },
+  "ETB Rivalités Destinées": {
+    "id": 624676,
+    "setid": "sv10",
+    "title": "Destined Rivals Elite Trainer Box"
+  },
+  "ETB Règne Delta": {
+    "id": 712102,
+    "setid": "me6",
+    "title": "Delta Reign Elite Trainer Box"
+  },
+  "ETB Tempête Argentée": {
+    "id": 283401,
+    "setid": "swsh12",
+    "title": "Silver Tempest Elite Trainer Box"
+  },
+  "ETB Écarlate et Violet – Koraidon": {
+    "id": 478335,
+    "setid": "sv1",
+    "title": "Scarlet & Violet Elite Trainer Box [Koraidon]"
+  },
+  "ETB Écarlate et Violet – Miraidon": {
+    "id": 478336,
+    "setid": "sv1",
+    "title": "Scarlet & Violet Elite Trainer Box [Miraidon]"
+  },
+  "ETB Équilibre Parfait": {
+    "id": 672401,
+    "setid": "me3",
+    "title": "Perfect Order Elite Trainer Box"
+  },
+  "ETB Étincelles Déferlantes": {
+    "id": 565630,
+    "setid": "sv8",
+    "title": "Surging Sparks Elite Trainer Box"
+  },
+  "ETB Évolutions Prismatiques": {
+    "id": 593355,
+    "setid": "sv8pt5",
+    "title": "Prismatic Evolutions Elite Trainer Box"
+  },
+  "ETB Évolutions à Paldea": {
+    "id": 493974,
+    "setid": "sv2",
+    "title": "Paldea Evolved Elite Trainer Box"
+  },
+  "Pack Autocollant – Lucario": {
+    "id": 704146,
+    "setid": "me55",
+    "title": "30th Celebration Tech Sticker Collection [Lucario]"
+  },
+  "Pack Autocollant – Noadkoko d’Alola": {
+    "id": 704145,
+    "setid": "me55",
+    "title": "30th Celebration Tech Sticker Collection [Alolan Exeggutor]"
+  },
+  "Pokébox Archéduc de Hisui": {
+    "id": 271942,
+    "setid": "swsh10",
+    "title": "Divergent Powers Tin [Hisuian Decidueye V] (International Version)"
+  },
+  "Pokébox Artikodin de Galar": {
+    "id": 475631,
+    "setid": "swsh12pt5",
+    "title": "Crown Zenith Tin [Galarian Articuno] (International Version)"
+  },
+  "Pokébox Clamiral de Hisui": {
+    "id": 271943,
+    "setid": "swsh10",
+    "title": "Divergent Powers Tin [Hisuian Samurott V] (International Version)"
+  },
+  "Pokébox Légendes de Paldea – Koraidon": {
+    "id": 497387,
+    "setid": "sv1",
+    "title": "Paldea Legends Tin [Koraidon ex] (International Version)"
+  },
+  "Pokébox Légendes de Paldea – Miraidon": {
+    "id": 497388,
+    "setid": "sv1",
+    "title": "Paldea Legends Tin [Miraidon ex] (International Version)"
+  },
+  "Pokébox Sulfura de Galar": {
+    "id": 475632,
+    "setid": "swsh12pt5",
+    "title": "Crown Zenith Tin [Galarian Moltres] (International Version)"
+  },
+  "Pokébox Typhlosion de Hisui": {
+    "id": 271944,
+    "setid": "swsh10",
+    "title": "Divergent Powers Tin [Hisuian Typhlosion V] (International Version)"
+  },
+  "Pokébox Électhor de Galar": {
+    "id": 475633,
+    "setid": "swsh12pt5",
+    "title": "Crown Zenith Tin [Galarian Zapdos] (International Version)"
+  },
+  "Stade Stratégies et Combats – Flammes Obsidiennes": {
+    "id": 501267,
+    "setid": "sv3",
+    "title": "Obsidian Flames Build & Battle Stadium"
+  },
+  "Tripack Évoli": {
+    "id": 501259,
+    "setid": "sv3",
+    "title": "Obsidian Flames 3 Pack Blister [Eevee]"
+  },
+  "Tripack Évolutions Prismatiques – Autocollant": {
+    "id": 593450,
+    "note": "Representative image · confirm the packaging variant.",
+    "setid": "sv8pt5",
+    "title": "Prismatic Evolutions Tech Sticker Collection [Sylveon]"
+  },
+  "Tripack Évolutions Prismatiques – Poster": {
+    "id": 593359,
+    "setid": "sv8pt5",
+    "title": "Prismatic Evolutions Poster Collection"
+  },
+  "UPC Mentali ex": {
+    "id": 704190,
+    "note": "Representative image · confirm the packaging variant.",
+    "setid": "me55",
+    "title": "30th Celebration Ultra-Premium Collection [Day]"
+  },
+  "UPC Méga-Dracaufeu X ex": {
+    "id": 654213,
+    "setid": "me2",
+    "title": "Mega Charizard X ex Ultra Premium Collection"
+  },
+  "UPC Évolutions Prismatiques": {
+    "id": 622770,
+    "note": "Representative image · confirm the packaging variant.",
+    "setid": "sv8pt5",
+    "title": "Prismatic Evolutions Super-Premium Collection"
+  }
+}

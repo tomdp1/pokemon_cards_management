@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import · Sealed</title>
+<link rel="stylesheet" href="/static/app.css">
+<header><div class="wrap"><strong class="brand">Sealed</strong><a href="/">← Stock</a></div></header>
+<main class="wrap">
+<div class="heading"><h1>Import purchases and sales</h1></div>
+{% if done %}<p>Workbook already imported. Manage your stock and sales in the catalogue.</p>
+{% else %}
+<p>One-time import. New entries and edits stay on this computer. Google Sheets will stay unchanged.</p>
+<form method="post" enctype="multipart/form-data" class="tools panel">
+{% if sheet %}<a href="https://docs.google.com/spreadsheets/d/{{sheet}}/export?format=xlsx" rel="noreferrer" target="_blank">Download your Google sheet (.xlsx) ↗</a>{% endif %}
+<input type="file" name="file" accept=".xlsx" required><button>Read workbook</button>
+</form>
+{% if errors %}<section class="panel notice bad"><b>Review before importing</b>
+{% for error in errors[:25] %}<div>{{error}}</div>{% endfor %}
+{% if errors|length>25 %}And {{errors|length-25}} more{% endif %}</section>{% endif %}
+{% if tabs %}
+<form method="post" id="mapping">
+<input type="hidden" name="digest" value="{{digest}}">
+<p>Check the header rows and columns. Use the same purchase key in Achats and Ventes. Match the product key to Produit List. Amounts are totals unless marked per unit. Tick Skip for non-card items and their related rows.</p>
+{% for tab in tabs %}{% set i=loop.index0 %}
+<section class="panel">
+<div class="tools"><h2>{{tab.title}}</h2>
+<label>Header row <input type="number" min="1" name="header{{i}}" value="{{tab.n}}"></label>
+<button name="action" value="refresh">Update headers</button>
+{% if i %}<label><input type="checkbox" name="unit{{i}}" {% if 'unit'~i in request.form %}checked{% endif %}> Amount per unit</label>{% endif %}</div>
+<div class="maps">
+{% for k,field in tab.fields.items() %}
+<label>{{field[0]}}<select name="{{i}}_{{k}}"><option value="">—</option>
+{% for h in tab.headers %}<option value="{{loop.index0}}" {% if tab.mapping[k]==loop.index0|string %}selected{% endif %}>{{loop.index}} · {{h}}</option>{% endfor %}
+</select></label>
+{% endfor %}</div>
+<details><summary>Review {{tab.rows|length}} rows and exclude items</summary>
+<div class="scroll"><table><thead><tr><th>Skip</th><th>Row</th>{% for h in tab.headers %}<th>{{h}}</th>{% endfor %}</tr></thead>
+<tbody>{% for n,row in tab.rows %}<tr><td><input type="checkbox" name="skip{{i}}_{{n}}" {% if 'skip'~i~'_'~n in request.form %}checked{% endif %}></td><td>{{n}}</td>{% for v in row %}<td>{{v}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></details>
+</section>
+{% endfor %}
+<button class="primary" name="action" value="preview">Preview import</button>
+{% if lots and not errors %}
+<section class="panel notice" id="review">
+<h2>{{products|length}} products · {{lots|length}} purchases · {{sales|length}} sales</h2>
+<p>Paid €{{'%.2f'|format(lots|sum(attribute='cost')/100)}} · Revenue €{{'%.2f'|format(sales|sum(attribute='gross')/100)}} · Fees €{{'%.2f'|format(sales|sum(attribute='fees')/100)}}</p>
+<details><summary>Check purchase links</summary><div class="scroll"><table><tr><th>Key</th><th>Product</th><th>Purchased</th><th>Sold</th><th>Set</th></tr>
+{% for l in lots %}<tr><td>{{l.ref}}</td><td>{{l.name}}</td><td>{{l.qty}}</td><td>{{sales|selectattr('link','equalto',l.ref)|sum(attribute='qty')}}</td><td>{{l.setid}}</td></tr>{% endfor %}
+</table></div></details>
+<button class="primary" name="action" value="commit">Import into catalogue</button>
+</section>
+<script>document.querySelector('#mapping').oninput=()=>document.querySelector('#review').hidden=true</script>
+{% endif %}
+</form>
+{% endif %}
+{% endif %}
+</main></html>
