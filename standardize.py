@@ -24,8 +24,8 @@ def migrate(db):
                 if not pid:
                     continue
                 current=dict(old,name=NAMES[pid])
-                if pid in (12,46,52,162):
-                    current.update(kind={12:'ETB',46:'Display',52:'Duopack',162:'Ultra Premium Collection'}[pid],setid=SETS[pid])
+                if pid in (12,46,52,159,162):
+                    current.update(kind={12:'ETB',46:'Display',52:'Duopack',159:'Tripack',162:'Ultra Premium Collection'}[pid],setid=SETS[pid])
                 db.execute(f'UPDATE {table} SET name=:name,kind=:kind,setid=:setid WHERE rowid=:pk',current)
                 if photo_key(old)!=photo_key(current):
                     db.execute('UPDATE photos SET key=? WHERE key=?',(photo_key(current),photo_key(old)))

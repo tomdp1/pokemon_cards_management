@@ -12,6 +12,8 @@ The Cardex picker sorts sets by release date, newest first. Choosing a language 
 
 Add purchases directly or start from a product or Cardex set in Catalogue. Enter the total paid for the whole lot including purchase fees. Use Sell on the correct lot. Enter the total revenue and the fees and shipping you paid for that sale. Edit or undo sales from Sales & profit.
 
+In Sales & profit, choose Record sale and type a product, series, code, language or supplier. Combine terms in any order, for example `dracolosse etb fr`. Use the arrow keys and Enter or choose a result by its purchase cost and date. Similar spellings are marked. Change lot lets you correct the selection before saving.
+
 Priority review shows all dates. Match unresolved sales to a purchase or exclude unrelated entries. Verified clears a source warning after you check it. Edit a held purchase and clear its checkbox to release stock. Sale numbers refer to Produit_vente_id and purchase numbers to Produit_achat_id.
 
 ## Initial load
@@ -59,3 +61,25 @@ Run `uv run python photos.py` to rebuild the local image cache in `static/produc
 Series labels and logos follow the purchase language. For French names and logos run `uv run python french_logos.py` after caching the Cardex set index. TCGdex supplies French metadata and Pokécardex supplies the Règne Delta logo. The era code follows the local expansion numbering, with half steps for special expansions and Promo for promo sets. Japanese sets retain their printed codes.
 
 Supplier uses the Achats seller when present, with the purchase platform below it if different. Purchase references remain searchable and appear when editing a purchase or selecting a lot for a sale. Sales link to the exact local lot to preserve cost and quantity calculations.
+
+### French retail prices
+
+In **Stock**, choose **Refresh prices** to download the [PokéGator catalogue](https://pokegator.fr/api/compare?catalog=1), then **View shop prices**. Refresh is manual. The app sends no inventory data and keeps the latest successful snapshot in `data/pokegator/offers.json`.
+
+The comparison uses the lowest available price per shop in mainland France, excluding shipping, preorders and listings marked damaged. The median and histogram use those shop prices. Each histogram covers that product’s lowest to highest offer in ten equal intervals. Expand it for individual shops. Retail offers are separate from recorded sales and profit.
+
+`pokegator.py` maps known French products by name, Cardex set and packaging to PokéGator IDs. Add new product mappings to `MATCHES` and refresh. Unmatched packages and products without eligible offers stay unpriced.
+
+Stock at market value sums each priced product’s lowest price times its remaining quantity. Unrealized gain compares this amount with the remaining cost of those same units. The percentage uses that cost as its denominator. Products without prices still count toward total stock at cost.
+
+Koraidon EV01 uses Miraidon EV01 as a reference. Tripack Évoli EV03 uses the Tomberro tripack. The Premiers Partenaires Série 1 case uses six Série 1 boxes. The four mapped bundle displays and two ten-ETB cases use ten times the corresponding single-item offers. The price view labels estimates and shows their source prices when expanded.
+
+### Finding a sealed product
+
+In **Add purchase**, type a product, series, language or set code in **Product name**. Try `etb ev 02`, `booster dragon majesty` or `jp sm12a`. Select a result with the mouse or the arrow keys and Enter. Review the suggested language, type and Cardex series before saving. Escape closes suggestions for manual entry.
+
+The picker combines prior products, French references from the most recent PokéGator refresh, locally cached TCGCSV groups and products in `data/photos/`, and saved Pokémon Price Tracker results. In **Stock**, use **Refresh prices** to load the French catalogue on a new installation. A product can be searchable even if no shop currently sells it. Some references have no confirmed set.
+
+For additional English or Japanese products, choose EN or JP and enter at least three characters, then choose **Search Price Tracker**. Only this explicit action submits the query and language to the sealed-products endpoint. It requests up to five results, costing up to five credits. Identical searches reuse cached results for 24 hours. The catalogue keeps product metadata and image references without US prices.
+
+In both stock views, sort by set release date, total unrealized gain, gain per unit or percentage. Products without applicable data appear last. Total gain uses the remaining quantity across all lots of a product. Percentage gain uses its remaining cost.

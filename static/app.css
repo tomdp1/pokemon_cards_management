@@ -155,3 +155,80 @@ article .photo>img{max-height:150px!important}
 #setLogo img{max-height:32px;max-width:100px;display:block}
 .picker input,.picker select{display:block;width:100%;margin-top:5px;font-size:14px;font-weight:400}
 .picker small:not(:empty){display:block;margin-top:5px}
+
+dialog:has(.salePicker,.productPicker){width:min(610px,95%)}
+.salePicker,.productPicker{min-width:0}
+#lotSearch,#productSearch{display:block;width:100%;margin:6px 0;border-color:#aab7cc}
+#lotCount,#productCount:not(:empty){display:block;margin:5px 0 8px}
+#lotMatches,#lotSelected,#productMatches{border:1px solid var(--line);border-radius:12px}
+#lotMatches,#productMatches{position:relative;overflow:auto;max-height:min(32vh,270px);overscroll-behavior:contain}
+.lotResult{display:grid;grid-template-columns:49px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px;font-size:14px;overflow-wrap:anywhere}
+.lotResult img{width:49px;height:49px;object-fit:contain}
+.lotResult small{display:block;font-size:12px;margin-top:3px}
+.lotCost{text-align:right;white-space:nowrap}
+.lotCost small{color:#087959}
+:is(#lotMatches,#productMatches) .lotResult{cursor:pointer;border-bottom:1px solid var(--line)}
+.lotResult[aria-selected=true]{background:#eef3ff;box-shadow:inset 3px 0 #4b68a2}
+:is(#lotMatches,#productMatches) .lotResult:hover{background:#e3ebff}
+#changeLot{padding:8px 12px;width:100%;border:0;border-top:1px solid var(--line);background:#f6f8fd;border-radius:0 0 11px 11px;color:#304676}
+@media(max-width:520px){.lotResult{grid-template-columns:36px minmax(0,1fr) auto;gap:6px;font-size:13px;padding:8px}.lotResult img{width:36px;height:42px}.lotResult small{font-size:11px}}
+.lotResult .nearMatch{color:#90500b;font-weight:600}
+#save:disabled{opacity:.55;cursor:default}
+
+#market:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 0}
+#market div{flex:1 1 320px}
+#market small{display:block;margin-top:4px}
+#coverage{margin-left:8px;color:#23665c;font-size:14px}
+#toggleMarket{background:var(--ink);color:white}
+.offers summary{cursor:pointer;font-size:12px;color:#355376}
+.histogram{display:inline-flex;vertical-align:middle;align-items:end;gap:2px;height:27px;border-bottom:1px solid #9aaabc;margin-right:6px}
+.histogram i{width:7px;border-radius:2px 2px 0 0;background:#248578}
+.offers small{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-top:4px}
+.offers b{color:var(--ink)}
+#stats .statNote{display:block;font-size:13px;margin-top:6px}
+#stats b span,.unitGain span{display:inline-block;border-radius:6px;background:color-mix(in srgb,currentColor 9%,transparent);padding:3px 6px;font-size:13px;font-weight:650;letter-spacing:0;vertical-align:middle}
+.unitGain{font-weight:650}
+.estimate{color:#855314}
+@media(max-width:1100px){#stats b span{font-size:12px}}
+
+/* Keep shop details within the column when expanded. */
+.pricing .offers{padding:0;white-space:normal;overflow-wrap:anywhere}
+.pricing .offers b{white-space:nowrap}
+.pricing .range{display:block;margin-top:4px;white-space:nowrap}
+.pricing .distribution{width:175px}
+.pricing .item{overflow-wrap:anywhere}
+.pricing .unitGain span{display:table;margin:4px 0 0 auto}
+@media(max-width:1199px){
+  #content.pricing table,#content.pricing tbody{display:block;white-space:normal}
+  .pricing thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .pricing tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;padding:16px;gap:14px 8px;border-top:1px solid var(--line)}
+  #content.pricing .scroll td{border:0;text-align:left;padding:0;min-width:0}
+  #content.pricing .scroll .item{min-width:0}
+  .pricing td:first-child{grid-column:span 3}
+  .pricing .seriesCell div{margin:0;max-width:100%}
+  .pricing td:last-child{grid-area:1 / 6;justify-self:end}
+  .pricing td[data-label]{align-self:start}
+  .pricing td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted);font-weight:500;margin-bottom:8px}
+  .pricing .unitGain span{margin-left:0}
+  .pricing .distribution{width:auto}
+  .pricing .range{white-space:normal}
+  .pricing td[colspan]{grid-column:span 4}
+  .pricing .distribution:has(details[open]){grid-column:1/-1}
+  .pricing .offers{max-width:420px}
+}
+@media(max-width:800px){
+  .pricing tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pricing td:first-child{grid-column:1/-1}
+  .pricing td:last-child{grid-area:2 / 3}
+  .pricing td[colspan]{grid-column:1/-1}
+  .pricing .histogram{width:72%;gap:1px}
+  .pricing .histogram i{flex:1}
+}
+
+#manualProduct{margin-top:6px;color:#35538e;padding:6px 0;border:0}
+#productMatches .lotResult>small{text-align:right;max-width:82px}
+#onlineProduct:not([hidden]){display:block;margin:8px 0;font-size:13px;color:#274576}
+#onlineStatus:not(:empty){display:block;margin-top:6px}
+.pricing td[data-label="Avg. unit cost"] small{white-space:normal;max-width:104px}
+.productHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#clearProductSet{padding:4px 9px;font-size:12px;background:#edf1fc;color:#304676}

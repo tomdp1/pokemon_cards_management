@@ -8,6 +8,9 @@ import hashlib, re
 from fetch import settings
 import workbook
 import photos
+import pokegator
+import international
+import requests
 from PIL import Image
 from flask import Response
 from flask import Flask, g, jsonify, render_template, request
@@ -85,8 +88,17 @@ def state():
         sale['warning']=' '.join(reasons).strip()
         sale['note']=sale['ref'] in notes
     db = database()
-    products = [dict(p) for p in db.execute('SELECT * FROM products')]
+    # The client builds the catalogue from purchases, including sold-out lots.
+    # Only supplement it with products without a corresponding purchase.
+    products = [dict(p) for p in db.execute('''
+        SELECT * FROM products p WHERE NOT EXISTS (
+            SELECT 1 FROM lots l WHERE l.held=0 AND trim(l.name)=trim(p.name) COLLATE NOCASE
+            AND l.kind IS p.kind AND l.setid IS p.setid
+        )''')]
+    market = pokegator.read()
     photos.annotate(data['lots'] + products, dict(db.execute('SELECT key,version FROM photos')))
+    pokegator.annotate(data['lots'], market)
+    international.annotate(data['lots'])
     sets=json.loads(path.read_text()) if path.exists() else []
     french=json.loads(Path('series_fr.json').read_text())
     for series in sets:
@@ -99,7 +111,37 @@ def state():
         if logo.is_file():
             series['logo']='/'+logo.as_posix()
     return jsonify(**data, pending=[dict(x) for x in db.execute('SELECT * FROM pending')],
-                   products=products, sets=sets)
+                   products=products, sets=sets, marketDate=market.get('date'))
+
+
+@app.get('/api/sealed')
+def sealed_catalogue():
+    return jsonify(list(pokegator.read().get('sealed', {}).values()) + international.products())
+
+
+@app.post('/api/sealed/search')
+def search_sealed():
+    data = request.get_json()
+    if not isinstance(data, dict):
+        abort(400)
+    query = str(data.get('query', '')).strip()
+    lang = data.get('lang')
+    if lang not in ('EN', 'JP') or not 3 <= len(query) <= 100:
+        abort(400)
+    try:
+        return jsonify(international.search(query, lang))
+    except (OSError, ValueError, KeyError, TypeError, requests.RequestException):
+        return 'Price Tracker unavailable. Check the API key or daily allowance.', 502
+
+
+@app.post('/api/market/refresh')
+def refresh_market():
+    try:
+        pokegator.refresh()
+    except (requests.RequestException, OSError, KeyError, TypeError, ValueError, AttributeError):
+        app.logger.exception('PokéGator refresh failed')
+        return 'Unable to refresh offers. Previous prices retained.', 502
+    return '', 204
 
 
 @app.route('/photos/<key>', methods=['GET', 'POST', 'DELETE'])

@@ -15,6 +15,45 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
     page.set_default_timeout(4000)
     page.on('pageerror',lambda err:print('ERROR',err))
     page.goto(f'http://127.0.0.1:{server.server_port}')
+    # Use a fixed external catalogue so the search test also works offline.
+    page.route('**/api/sealed',lambda route:route.fulfill(json=[
+        dict(name='ETB Évolutions à Paldea',kind='ETB',lang='FR',setid='sv2'),
+        dict(name='ETB Flammes Obsidiennes',kind='ETB',lang='FR',setid='sv3'),
+        dict(name='Obsidian Flames Booster Box',kind='Display',lang='EN',setid='sv3')]))
+    page.route('**/api/sealed/search',lambda route:route.fulfill(json=[
+        dict(name='Wild Force Booster Pack',kind='Booster',lang='JP',setid='jp/SV5K',provider='Price Tracker')]))
+    page.click('#add')
+    page.select_option('#setid','sv3')
+    page.focus('#productSearch')
+    page.wait_for_selector('#productMatches .lotResult')
+    assert page.locator('#productMatches .lotResult').count()==2
+    assert 'Paldea' not in page.inner_text('#productMatches')
+    page.select_option('[name=lang]','FR')
+    page.focus('#productSearch')
+    assert page.locator('#productMatches .lotResult').count()==1
+    page.click('#clearProductSet')
+    assert page.locator('#productMatches .lotResult').count()==2
+    page.fill('#setSearch','Paldea Evolved')
+    page.focus('#productSearch')
+    assert page.locator('#productMatches .lotResult').count()==1
+    assert 'Paldea' in page.inner_text('#productMatches')
+    page.fill('#setSearch','')
+    page.fill('#productSearch','etb ev03 obsidienes')
+    page.wait_for_selector('#productMatches .lotResult')
+    page.press('#productSearch','Enter')
+    assert page.input_value('[name=name]')=='ETB Flammes Obsidiennes'
+    assert page.input_value('[name=lang]')=='FR'
+    assert page.input_value('[name=kind]')=='ETB'
+    assert page.input_value('#setid')=='sv3'
+    page.click('#close')
+    page.click('#add')
+    page.select_option('[name=lang]','JP')
+    page.fill('#productSearch','Wild Force')
+    page.click('#onlineProduct')
+    page.locator('#productMatches .lotResult').first.click()
+    assert page.input_value('[name=kind]')=='Booster'
+    assert page.input_value('#setid')=='jp/SV5K'
+    page.click('#close')
     page.click('#add')
     page.select_option('[name=lang]','FR')
     assert 'Règne Delta' in page.locator('#setid option:checked').inner_text()
@@ -128,6 +167,19 @@ if Path('data/google.json').exists():
         page.set_default_timeout(5000)
         page.goto(f'http://127.0.0.1:{server.server_port}')
         page.wait_for_selector('.sell')
+        for label in ['Set · newest first','Set · oldest first','Highest total gain','Lowest total gain','Highest gain %','Lowest gain %','Highest gain per unit','Lowest gain per unit']:
+            page.select_option('#sort',label=label)
+            values=page.evaluate("""label => [...document.querySelectorAll('[data-stock]')].map(btn=>{
+              const r=stockByProduct(lots).find(p=>p.id===+btn.dataset.stock);
+              if(label.startsWith('Set'))return bySet[r.setid]?.date||null;
+              if(!r.market)return null;
+              const amount=r.market.low*r.left-r.remaining;
+              if(label.endsWith('%'))return r.remaining?amount/r.remaining:null;
+              return label.endsWith('unit')?amount/r.left:amount;
+            })""",label)
+            known=[v for v in values if v is not None]
+            assert values==sorted(known,reverse=label.startswith('Highest') or 'newest' in label)+[None]*(len(values)-len(known)),label
+        page.select_option('#sort',index=0)
         print(page.inner_text('#stats'))
         page.locator('.photo:has(> img)').first.click()
         page.wait_for_function("document.querySelector('#photoFrame img')?.naturalWidth > 0")
@@ -153,6 +205,11 @@ if Path('data/google.json').exists():
         assert 'Coffret Premiers Partenaires – Série 2' in page.inner_text('tbody')
         page.select_option('#era',label='Sword & Shield')
         page.select_option('#series','swsh10')
+        page.click('#add')
+        assert page.input_value('#setid')=='swsh10'
+        assert 'Typhlosion' in page.inner_text('#productMatches')
+        assert 'Règne Delta' not in page.inner_text('#productMatches')
+        page.click('#close')
         assert 'Oiseau Légendaire' in page.inner_text('tbody')
         assert 'Typhlosion' in page.inner_text('tbody')
         assert page.locator('tbody .seriesCell img').count()==4
@@ -176,6 +233,33 @@ if Path('data/google.json').exists():
         page.select_option('#era',label='Sword & Shield')
         assert page.locator('#series option[value="jp/S4"]').count()==1
         page.click('[data-page=sales]')
+        page.click('#add')
+        assert page.locator('#lotSearch').evaluate('el=>el===document.activeElement')
+        assert page.is_disabled('#save')
+        results=page.locator('#lotMatches [role=option]')
+        page.fill('#lotSearch','Miascarade')
+        assert not results.filter(has_text='Miascarade').count()
+        assert 'Similar spelling' in results.first.inner_text()
+        page.fill('#lotSearch','zzzzzzzz')
+        assert results.count()==0
+        page.press('#lotSearch','Enter')
+        assert page.is_disabled('#save')
+        page.fill('#lotSearch','regne delta etb')
+        assert 'ETB Règne Delta' in results.first.inner_text()
+        page.fill('#lotSearch','ETB ME 02,5 dracolose')
+        assert results.count()==2
+        page.press('#lotSearch','ArrowDown')
+        chosen=results.nth(1).inner_text().replace('Similar spelling\n','')
+        page.press('#lotSearch','Enter')
+        assert chosen==page.inner_text('#lotSelected .lotResult')
+        assert page.is_enabled('#save')
+        page.click('#changeLot')
+        assert page.is_disabled('#save')
+        page.fill('#lotSearch','ETB FR nuit')
+        assert results.count()==1
+        page.press('#lotSearch','Escape')
+        if page.is_visible('#lotSearch'):
+            page.click('#close')
         page.select_option('#era',label='Sword & Shield')
         page.select_option('#series','pgo')
         assert page.locator('tbody tr').count()==8
@@ -187,17 +271,17 @@ if Path('data/google.json').exists():
         assert page.locator('td .warn').count()==10
         assert page.locator('[data-link]').count()==1
         page.click('[data-link="110"]')
-        page.select_option('[name=lot]',label=page.locator('[name=lot] option').filter(has_text='#110 ·').inner_text())
+        page.fill('#lotSearch','palmaval')
+        page.locator('#lotMatches [role=option]').filter(has_text='#110').click()
         page.click('#save')
         page.wait_for_selector('text=€3,277.89')
         page.click('[data-confirm="123"]')
         page.wait_for_selector('[data-confirm="123"]',state='detached')
         page.click('[data-page=stock]')
         group.locator('.sell').click()
-        assert page.locator('[name=lot] option').count()==3
+        assert page.locator('#lotMatches [role=option]').count()==2
         assert page.input_value('[name=lot]')==''
-        label=page.locator('[name=lot] option').filter(has_text='€80.00').inner_text()
-        page.select_option('[name=lot]',label=label)
+        page.locator('#lotMatches [role=option]').filter(has_text='€80.00').click()
         page.fill('[name=qty]','2')
         page.fill('[name=gross]','190')
         page.fill('[name=source]','In person')
@@ -208,5 +292,15 @@ if Path('data/google.json').exists():
         assert group.locator('.pill').inner_text()=='3'
         page.set_viewport_size(dict(width=390,height=800))
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
+        page.click('#toggleMarket')
+        table = page.locator('#content.pricing .scroll')
+        table.wait_for()
+        for expanded in (False, True):
+            page.locator('.offers').evaluate_all('(items, open) => items.forEach(d => d.open = open)', expanded)
+            for width in (390, 1024, 1200, 1440):
+                page.set_viewport_size(dict(width=width, height=800))
+                assert table.evaluate('el => el.scrollWidth <= el.clientWidth'), (width, expanded)
+        page.click('#toggleMarket')
+        assert group.locator('.average').inner_text()=='€76.67'
         browser.close()
         server.shutdown()

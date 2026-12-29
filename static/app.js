@@ -122,7 +122,7 @@ function catalogue(rows,isSet,getSet,eras){
       ${isSet?`<div class="cards">${content}</div>`:content}</section>`;
   }).join('');
 }
-const types=['Display','Display Bundle','ETB','Bundle','Tripack','Duopack','Pokebox','Collection Box','Booster','Blister','Case','Ultra Premium Collection','Other'];
+const types=['Mini Tin','Half Display','Portfolio','Display','Display Bundle','ETB','Bundle','Tripack','Duopack','Pokebox','Collection Box','Booster','Blister','Case','Ultra Premium Collection','Other'];
 $('#reset').insertAdjacentHTML('beforebegin','<label>Product type<select id="productType"></select></label>');
 const productType=$('#productType');
 const kindOf=l=>l.kind||'Unspecified';
@@ -156,7 +156,7 @@ function viewPhoto(key){
   $('#photoTitle').textContent=name;
   $('#photoFrame').innerHTML=photo?`<img src="${esc(photo.src)}" alt="${esc(name)}">`:art(bySet[setid]);
   $('#photoInfo').textContent=!photo?'No confirmed product photo. Add your own to replace the set placeholder.':
-    photo.custom?'Your photo · saved locally':
+    photo.custom?'Your photo · saved locally':photo.source?'Product photo · '+photo.source:
     [photo.title,lang==='FR'?'English packaging shown for this French product.':'',photo.note,'TCGplayer #'+photo.id].filter(Boolean).join(' · ');
   $('#photoStatus').textContent='';
   $('#restorePhoto').hidden=!photo?.custom;
@@ -202,8 +202,106 @@ document.addEventListener('error',e=>{
   }
 },true);
 
+let marketDate, showPrices=false, marketError='';
+const frenchStock=r=>r.lang?.toUpperCase()==='FR';
+$('#toggleMarket').onclick=()=>{
+  showPrices=!showPrices;
+  render();
+};
+$('#refreshMarket').onclick=async()=>{
+  const button=$('#refreshMarket');
+  button.disabled=true;
+  button.textContent='Refreshing…';
+  try{
+    const response=await fetch('/api/market/refresh',{method:'POST'});
+    if(!response.ok)throw new Error();
+    sealedCatalogue=null;
+    await load();
+    marketError='';
+  }catch{
+    marketError='Refresh failed. ';
+  }finally{
+    button.disabled=false;
+    button.textContent='Refresh prices';
+    render();
+  }
+};
+function marketSummary(rows){
+  const french=rows.filter(frenchStock);
+  $('#coverage').textContent=french.filter(r=>r.market).length+' of '+french.length+' priced';
+  $('#toggleMarket').textContent=showPrices?'Back to stock':'View shop prices';
+  $('#toggleMarket').setAttribute('aria-pressed',String(showPrices));
+  const stamp=marketDate?new Date(marketDate).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Refresh to fetch prices';
+  $('#marketInfo').textContent=marketError+stamp+' · Lowest in-stock offer per shop, excluding shipping. '+(showPrices?'Expand a chart for shop prices.':'');
+}
+function gain(value,cost,units=1){
+  const delta=value-cost;
+  const sign=delta>0?'+':'';
+  const percent=cost?sign+(100*delta/cost).toFixed(1)+'%':'—';
+  return {amount:sign+money(delta/units),percent,tone:delta?color(delta):''};
+}
+function stockOrder(index){
+  if(index===4||index===5)return (a,b)=>{
+    const first=bySet[a.setid]?.date,last=bySet[b.setid]?.date;
+    if(!first||!last)return Number(!!last)-Number(!!first)||(a.setid||'').localeCompare(b.setid||'');
+    return (index===4?-1:1)*first.localeCompare(last)||a.setid.localeCompare(b.setid);
+  };
+  const metric=r=>{
+    if(!r.market)return null;
+    const total=r.market.low*r.left-r.remaining;
+    if(index===8||index===9)return r.remaining?total/r.remaining:null;
+    return index>=10?total/r.left:total;
+  };
+  return (a,b)=>{
+    const first=metric(a),last=metric(b);
+    if(first===null||last===null)return Number(first===null)-Number(last===null);
+    return (index%2?1:-1)*(first-last);
+  };
+}
+function stockStats(rows){
+  const priced=rows.filter(r=>r.market);
+  const cost=sum(priced,'remaining');
+  const value=priced.reduce((total,r)=>total+r.left*r.market.low,0);
+  const change=gain(value,cost);
+  const multiple=rows.filter(r=>r.lotCount>1).length;
+  const estimates=priced.filter(r=>r.market.estimate).length;
+  return [
+    ['Stock at cost',money(sum(rows,'remaining')),sum(rows,'left')+' units in stock'],
+    ['Stock at market value',priced.length?money(value):'—',
+      priced.length+' of '+rows.length+' products · '+estimates+' estimated'],
+    ['Unrealized gain / loss',priced.length?change.amount:'—',
+      priced.length?'On '+money(cost)+' of priced stock':'No prices available',
+      priced.length?change.percent:'',change.tone],
+    ['Distinct products',rows.length,multiple+' in multiple lots']
+  ];
+}
+function marketCells(r){
+  if(!r.market){
+    const message=!marketDate?'Awaiting refresh':r.market===null?'No in-stock offers':'No verified match';
+    return `<td colspan="4"><small>${message}</small></td>`;
+  }
+  const {low,median,offers,estimate,multiplier=1}=r.market;
+  const change=gain(low*r.left,r.remaining,r.left);
+  const basis=estimate?`<small class="estimate">Est. · ${esc(estimate)}</small>`:'';
+  const high=offers.at(-1).price*multiplier;
+  const bins=Array(10).fill(0);
+  for(const {price} of offers){
+    const index=high===low?0:Math.min(9,Math.floor(10*(price*multiplier-low)/(high-low)));
+    bins[index]++;
+  }
+  const bars=bins.map(n=>`<i style="height:${100*n/Math.max(...bins)}%"></i>`).join('');
+  return `<td data-label="Lowest"><b>${money(low)}</b>${basis}</td>
+    <td data-label="Gain / unit" class="unitGain ${change.tone}">${change.amount} <span>${change.percent}</span></td>
+    <td data-label="Median">${money(median)}</td>
+    <td class="distribution"><details class="offers"><summary>
+      <span class="histogram" aria-hidden="true">${bars}</span>
+      <span class="range">${offers.length} shop${offers.length===1?'':'s'} · max ${money(high)}</span>
+    </summary>${estimate?`<small>Source prices · ${esc(estimate)}</small>`:''}${offers.map(o=>`<small>${esc(o.shop)} <b>${multiplier>1?multiplier+" × ":""}${money(o.price)}</b></small>`).join('')}</details></td>`;
+}
+
 async function load(){
   const data=await (await fetch('/api')).json();
+  marketDate=data.marketDate;
   pending=data.pending; lots=data.lots; sales=data.sales;
   sets=data.sets.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   byId=Object.fromEntries(lots.map(l=>[l.id,l]));
@@ -239,6 +337,7 @@ function route(){
 let selectedProduct=null;
 function show(index,product=null){
   tab=index;
+  showPrices=false;
   selectedProduct=product;
   document.querySelectorAll('nav button').forEach(b=>{
     b.classList.toggle('active',b.dataset.page===pages[tab]);
@@ -252,7 +351,7 @@ function show(index,product=null){
     'Every purchase, including sold-out lots. Available shows the units left out of the quantity bought.',
     'Profit after purchase costs and recorded fees. Imported sales have no separate fee column.',
     'Browse by era and series, or start a purchase from a Cardex set.',
-    'Average unit cost is the remaining purchase cost divided by units in stock. Select a lot count to see the purchases.'
+    'Market value uses the lowest price per product. Gain or loss compares it with the cost of priced units only.'
   ][tab];
   $('#add').textContent=tab===1?'+ Record sale':'+ Add purchase';
   search.value=era.value=series.value=productType.value='';
@@ -263,7 +362,9 @@ function show(index,product=null){
     ['Newest first','Oldest first','Highest cost'],
     ['Newest first','Oldest first','Highest profit'],
     ['Latest release','Earliest release','Name A–Z'],
-    ['Name A–Z','Most units','Highest stock cost','Highest average cost']
+    ['Name A–Z','Most units','Highest stock cost','Highest average cost',
+     'Set · newest first','Set · oldest first','Highest total gain','Lowest total gain',
+     'Highest gain %','Lowest gain %','Highest gain per unit','Lowest gain per unit']
   ][tab]);
   $('#selection').hidden=!product;
   if(product)$('#selection span').textContent=[product.name,product.lang].filter(Boolean).join(' · ');
@@ -275,7 +376,9 @@ function render(){
   const isSet=tab===2&&f;
   const getLot=r=>tab===1?byId[r.lot]:r;
   const getSet=r=>isSet?r:bySet[getLot(r).setid]||unknown;
-  const pool=tab===3?stockByProduct(lots):
+  const pricing=tab===3&&showPrices;
+  $('#market').hidden=tab!==3;
+  const pool=tab===3?stockByProduct(lots).filter(r=>!pricing||frenchStock(r)):
     tab===0?(selectedProduct?lots.filter(l=>productKey(l)===productKey(selectedProduct)):lots):
     tab===1?sales:isSet?sets.filter(s=>f===1||s.id.startsWith('jp/')===(f===3)):products;
   const languages=new Map();
@@ -316,31 +419,45 @@ function render(){
     tab===3?matching.filter(p=>!f||p.lotCount>1):
     tab===1?matching.filter(s=>!f||s.day.startsWith(filter.value)):matching;
   if(tab===3){
+    marketSummary(rows);
     const nameOrder=(a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true})||(a.lang||'').localeCompare(b.lang||'');
-    const compare=[nameOrder,(a,b)=>b.left-a.left,(a,b)=>b.remaining-a.remaining,
+    const compare=sort.selectedIndex>=4?stockOrder(sort.selectedIndex):[nameOrder,(a,b)=>b.left-a.left,(a,b)=>b.remaining-a.remaining,
       (a,b)=>b.remaining/b.left-a.remaining/a.left][sort.selectedIndex];
     rows.sort((a,b)=>compare(a,b)||nameOrder(a,b));
   }else if(tab!==2){
     if(sort.selectedIndex===1)rows.reverse();
     if(sort.selectedIndex===2)rows.sort((a,b)=>tab?b.profit-a.profit:b.cost-a.cost);
   }
-  const stats=tab===3?[['Stock at cost',money(sum(rows,'remaining'))],['Units in stock',sum(rows,'left')],['Distinct products',rows.length],['Products in multiple lots',rows.filter(r=>r.lotCount>1).length]]:
+  const stats=tab===3?stockStats(rows):
     tab===0?[['Total paid',money(sum(rows,'cost'))],['Purchase lots',rows.length],['Units purchased',sum(rows,'qty')],['Units available',sum(rows.filter(l=>!l.held),'left')]]:
     tab===1?[['Realized profit',money(sum(rows,'profit'))],['Revenue',money(sum(rows,'gross'))],['Cost of goods sold',money(sum(rows,'cost'))],['Fees & shipping',money(sum(rows,'fees'))]]:[];
-  $('#stats').innerHTML=stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
+  $('#stats').innerHTML=stats.map(([k,v,note,pct,tone])=>`<div><small>${k}</small>
+    <b class="${tone||''}">${v}${pct?` <span>${pct}</span>`:''}</b>
+    ${note?`<small class="statNote">${note}</small>`:''}</div>`).join('');
   const months={};
   if(tab===1)for(const s of rows){const m=s.day.slice(0,7);months[m]=(months[m]||0)+s.profit}
   const max=Math.max(1,...Object.values(months).map(Math.abs));
   $('#chart').innerHTML=Object.keys(months).length?`<section><b>Monthly profit</b>${Object.keys(months).sort().reverse().map(m=>`<div class="bar ${color(months[m])}">${esc(m)}<i style="width:${100*Math.abs(months[m])/max}%"></i><b>${money(months[m])}</b></div>`).join('')}</section>`:'';
-  const headers=['Product','Series','Era code','Product type','Language',...(
+  $('#content').classList.toggle('pricing',pricing);
+  const showGain=tab===3&&sort.selectedIndex>=6;
+  const gainTotal=r=>{
+    if(!showGain)return '';
+    if(!r.market)return '<small>Unpriced</small>';
+    const change=gain(r.market.low*r.left,r.remaining,sort.selectedIndex>=10?r.left:1);
+    return `<small class="${change.tone}">${sort.selectedIndex>=10?'Unit':'Total'} ${change.amount} · ${change.percent}</small>`;
+  };
+  const headers=pricing?['Product','Series','Era code','In stock','Avg. unit cost','Lowest','Gain / unit','Median','Shop prices','']:['Product','Series','Era code','Product type','Language',...(
     tab===3?['Lots','In stock','Avg. unit cost','Stock cost','']:
     tab===1?['Date sold','Platform','Units','Revenue','Cost','Fees','Profit','']:
     ['Purchase date','Supplier','Available','Unit cost','Total paid',''])];
   const html=tab===2?catalogue(rows,isSet,getSet,eras):rows.map(r=>{
+    if(pricing)return `<tr><td>${item(r)}</td>${seriesCell(r)}
+      <td data-label="In stock"><span class="pill">${r.left}</span></td><td data-label="Avg. unit cost">${money(r.remaining/r.left)}${showGain&&sort.selectedIndex<8?gainTotal(r):''}</td>
+      ${marketCells(r)}<td><button class="sell" data-stock="${r.id}">Sell</button></td></tr>`;
     if(tab===3)return `<tr><td>${item(r)}</td>${seriesCell(r)}${typeCell(r)}
       <td><a class="lotLink" href="#purchases/${r.id}" aria-label="View purchases for ${esc(r.name)}">${r.lotCount} ${r.lotCount===1?'lot':'lots'}</a></td>
       <td><span class="pill">${r.left}</span></td><td class="average">${money(r.remaining/r.left)}</td>
-      <td>${money(r.remaining)}</td><td><button class="sell" data-stock="${r.id}">Sell</button></td></tr>`;
+      <td>${money(r.remaining)}${gainTotal(r)}</td><td><button class="sell" data-stock="${r.id}">Sell</button></td></tr>`;
     const when=`<td>${esc(r.day)}</td>${supplierCell(r)}`;
     const edit=`<button class="edit" data-edit="${r.id}">Edit</button>`;
     if(tab===1)return `<tr><td>${r.warning?`<span class="warn">⚠ ${esc(r.warning)}</span>`:''}${item(byId[r.lot])}${r.ref&&!isBundle(r.ref)?`<small>Sale #${esc(r.ref)}</small>`:''}</td>${seriesCell(byId[r.lot])}${typeCell(byId[r.lot])}<td>${esc(r.day)}</td><td>${esc(r.source||'—')}</td><td>${r.qty}</td><td>${money(r.gross)}</td><td>${money(r.cost)}</td><td>${money(r.fees)}</td><td class="${color(r.profit)}"><b>${money(r.profit)}</b></td><td>${edit}</td></tr>`;
@@ -391,6 +508,19 @@ async function send(path,payload){
 function setupPurchaseFields(els,record){
   const name=els.namedItem('name'), language=els.lang, picker=els.setid;
   const query=$('#setSearch'), hint=$('#suggestion');
+  // A latest-release suggestion is not a user-selected set filter.
+  let chosenSet=record.setid||'', matchingSets=null;
+  let updateProducts=()=>{};
+  function filterProducts(){
+    matchingSets=chosenSet?new Set([chosenSet]):query.value.trim()?
+      new Set([...picker.options].map(o=>o.value).filter(Boolean)):null;
+    const clear=$('#clearProductSet');
+    if(clear){
+      clear.hidden=!matchingSets;
+      clear.textContent='× '+(chosenSet?picker.selectedOptions[0].textContent.split(' · ').slice(0,2).join(' · '):'Cardex search');
+    }
+    updateProducts();
+  }
   const matchingProduct=()=>products.find(p=>p.name===name.value&&p.lang===language.value);
   const regionMatches=s=>{
     if(!language.value||language.value==='KR')return true;
@@ -423,19 +553,305 @@ function setupPurchaseFields(els,record){
   language.onchange=()=>{
     query.value='';
     const selected=bySet[picker.value];
-    const preferred=matchingProduct()?.setid||(selected&&regionMatches(selected)?selected.id:'');
+    if(!selected||!regionMatches(selected))chosenSet='';
+    const preferred=chosenSet||matchingProduct()?.setid||(selected&&regionMatches(selected)?selected.id:'');
     refresh(preferred,!!language.value);
+    filterProducts();
   };
-  picker.onchange=()=>{hint.textContent='';updateLogo()};
-  query.oninput=()=>refresh(picker.value);
-  if(!record.id)name.onchange=()=>{
-    const p=matchingProduct()||(!language.value&&products.find(p=>p.name===name.value));
-    if(!p)return;
+  picker.onchange=()=>{
+    chosenSet=picker.value;
+    if(!chosenSet)query.value='';
+    refresh(chosenSet);
+    filterProducts();
+  };
+  query.oninput=()=>{
+    chosenSet='';
+    refresh('');
+    filterProducts();
+  };
+  if(record.id)return;
+  $('#clearProductSet').onclick=()=>{
+    chosenSet=query.value='';
+    refresh('');
+    filterProducts();
+    name.focus();
+  };
+  updateProducts=setupProductSearch(name,els,()=>matchingSets,p=>{
+    name.value=p.name;
     els.kind.value=p.kind||'';
     language.value=p.lang||'';
     query.value='';
     refresh(p.setid);
+    if(matchingSets)chosenSet=picker.value;
+    filterProducts();
+  });
+  filterProducts();
+}
+
+// Normalize accents, punctuation, decimal commas and set codes such as EV 08.5.
+function saleTerms(text){
+  return String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replaceAll('œ','oe').replace(/(\d),(?=\d)/g,'$1.')
+    .replace(/\b(ev|eb|sv|swsh|me|sm|sl)\s*0*(?=\d)/g,'$1')
+    .match(/[\p{L}\p{N}]+(?:\.\d+)?/gu)||[];
+}
+
+function indexLot(lot){
+  const set=bySet[lot.setid]||unknown;
+  const language={FR:'francais french',EN:'anglais english',JP:'japonais japanese jap'}[lot.lang];
+  const fields=[
+    [lot.name,10],
+    [[lot.kind,lot.lang,localized(lot).code,lot.ref||lot.id],9],
+    [[set.name,set.fr,set.code,set.id,eraCode(set.id,false),lot.photo?.title,language,lot.keywords],8],
+    [[localized(lot).era,set.era,lot.day,lot.supplier,lot.source,lot.qty?(lot.cost/lot.qty/100).toFixed(2):null],6]
+  ];
+  const tokens=new Map();
+  for(const [field,weight] of fields){
+    for(const word of saleTerms(Array.isArray(field)?field.join(' '):field)){
+      if(!tokens.has(word))tokens.set(word,weight);
+    }
+  }
+  return {lot,tokens,name:saleTerms(lot.name).join(' '),kind:saleTerms(lot.kind||'').join(' ')};
+}
+
+// Accept a single mistyped, transposed, missing or extra letter.
+function nearWord(a,b){
+  if(a.length<4||/\d/.test(a)||Math.abs(a.length-b.length)>1)return false;
+  let i=0;
+  while(i<a.length&&a[i]===b[i])i++;
+  if(a.length!==b.length)return a.length>b.length
+    ? a.slice(i+1)===b.slice(i) : a.slice(i)===b.slice(i+1);
+  return a.slice(i+1)===b.slice(i+1)||
+    (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
+
+function lotScore(index,terms){
+  if(!terms.length)return {score:0,approximate:false};
+  let approximate=false;
+  const phrase=terms.join(' ');
+  let total=index.name===phrase?50:index.name.startsWith(phrase)?12:index.name.includes(phrase)?6:0;
+  if(index.lot.purchaseOption){
+    if(terms.includes(index.kind))total+=20;
+    if(index.lot.local)total+=8;
+    if(index.lot.lang==='FR')total+=3;
+  }
+  for(const term of terms){
+    let best=0,close=0;
+    for(const [word,weight] of index.tokens){
+      const strength=word===term?5:word.startsWith(term)&&!['fr','en','jp'].includes(term)?4:
+        term.length>=3&&word.includes(term)?3:0;
+      if(!strength&&nearWord(term,word))close=Math.max(close,weight*2);
+      best=Math.max(best,weight*strength);
+    }
+    if(!best&&!close)return null;
+    if(!best)approximate=true;
+    total+=best||close;
+  }
+  return {score:total,approximate};
+}
+
+// Sales and purchases share the same ranking, keyboard navigation and listbox.
+function setupMatches(input,list,choose,summary){
+  let matches=[],active=0;
+  function highlight(i){
+    list.children[active]?.setAttribute('aria-selected','false');
+    active=i;
+    const option=list.children[i];
+    if(!option){input.removeAttribute('aria-activedescendant');return}
+    option.setAttribute('aria-selected','true');
+    input.setAttribute('aria-activedescendant',option.id);
+    if(option.offsetTop<list.scrollTop)list.scrollTop=option.offsetTop;
+    if(option.offsetTop+option.offsetHeight>list.scrollTop+list.clientHeight)
+      list.scrollTop=option.offsetTop+option.offsetHeight-list.clientHeight;
+  }
+  function more(){
+    const first=list.childElementCount;
+    const rows=matches.slice(first,first+40);
+    list.insertAdjacentHTML('beforeend',rows.map(({lot,approximate},i)=>
+      `<div class="lotResult" role="option" id="${list.id}-${first+i}" aria-selected="false"
+         data-index="${first+i}">${summary(lot,approximate)}</div>`).join(''));
+  }
+  list.onscroll=()=>{
+    if(list.scrollTop+list.clientHeight>=list.scrollHeight-80&&list.childElementCount<matches.length)more();
   };
+  list.onclick=e=>{
+    const row=e.target.closest('[data-index]');
+    if(row)choose(matches[row.dataset.index].lot);
+  };
+  input.onkeydown=e=>{
+    if(e.isComposing||list.hidden)return;
+    if(e.key==='Enter'){
+      e.preventDefault();
+      if(matches[active])choose(matches[active].lot);
+    }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      const next=Math.min(matches.length-1,Math.max(0,active+(e.key==='ArrowDown'?1:-1)));
+      if(next>=list.childElementCount)more();
+      if(matches.length)highlight(next);
+    }
+  };
+  return entries=>{
+    const terms=saleTerms(input.value);
+    matches=[];
+    for(const entry of entries){
+      const rank=lotScore(entry,terms);
+      if(rank)matches.push({lot:entry.lot,...rank});
+    }
+    matches.sort((a,b)=>Number(a.approximate)-Number(b.approximate)||b.score-a.score);
+    list.replaceChildren();
+    more();
+    list.hidden=!matches.length;
+    input.setAttribute('aria-expanded',String(!!matches.length));
+    list.scrollTop=0;
+    highlight(0);
+    return matches.length;
+  };
+}
+
+let sealedCatalogue;
+function setupProductSearch(input,els,getSets,apply){
+  const list=$('#productMatches'),status=$('#productCount'),manual=$('#manualProduct');
+  const online=$('#onlineProduct'),onlineStatus=$('#onlineStatus');
+  const merged=new Map(products.map(({name,kind,lang,setid,photo})=>{
+    const product={name,kind,lang,setid,photo,local:true,purchaseOption:true};
+    return [productKey(product),product];
+  }));
+  // A translated name and its original title can refer to the same sealed product.
+  const titles=new Map([...merged.values()].filter(p=>p.lang!=='FR'&&p.photo?.title)
+    .map(p=>[productKey({...p,name:p.photo.title}),p]));
+  let entries=[...merged.values()].map(indexLot),open=false,loading=true,hasFrench=false;
+  function onlineOption(){
+    online.hidden=!['EN','JP'].includes(els.lang.value)||input.value.trim().length<3||input.value.trim().length>100;
+    online.textContent='Search Price Tracker · '+els.lang.value+' (up to 5 credits)';
+    onlineStatus.textContent='';
+  }
+  function close(){
+    open=false;
+    list.hidden=manual.hidden=true;
+    status.textContent='';
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function choose(p){
+    close();
+    apply(p);
+    online.hidden=true;
+    onlineStatus.textContent='';
+    els.qty.focus();
+    els.qty.select();
+  }
+  const searchProducts=setupMatches(input,list,choose,(p,approximate)=>{
+    const set=localized(p),src=p.photo?.src||p.image||set.logo;
+    const meta=[p.kind,p.lang,set.code,p.setid?set.name:'Choose series'].filter(Boolean);
+    return `${src?`<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(src)}" onerror="this.hidden=true">`:'<span></span>'}
+      <div><b>${esc(p.name)}</b><small>${esc(meta.join(' · '))}</small>
+      ${approximate?'<small class="nearMatch">Similar spelling</small>':''}
+      ${p.unverified?'<small class="nearMatch">Check product details</small>':''}</div>
+      <small>${p.local?'My catalogue':esc(p.provider||'PokéGator')}</small>`;
+  });
+  function suggest(){
+    open=true;
+    onlineOption();
+    const sets=getSets();
+    const filtered=entries.filter(({lot:p})=>(!sets||sets.has(p.setid))&&
+      (!els.lang.value||p.lang===els.lang.value)&&
+      (!els.kind.value||p.kind===els.kind.value));
+    const count=searchProducts(filtered);
+    status.textContent=(count?count+' matching product'+(count===1?'':'s'):'No match. Check the set, language and type or enter a name manually.')+
+      (loading?' · Loading PokéGator…':!hasFrench&&(!els.lang.value||els.lang.value==='FR')?' · Refresh prices in Stock to load PokéGator.':'');
+    manual.hidden=false;
+  }
+  input.onfocus=suggest;
+  input.oninput=suggest;
+  input.addEventListener('keydown',e=>{
+    if(open&&e.key==='Escape'){e.preventDefault();close()}
+    if(open&&e.key==='Enter'&&list.hidden){e.preventDefault();close()}
+  });
+  manual.onclick=()=>{input.focus();close()};
+  online.onclick=async()=>{
+    const query=input.value.trim(),lang=els.lang.value;
+    online.disabled=true;
+    onlineStatus.textContent='Searching…';
+    try{
+      const response=await fetch('/api/sealed/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,lang})});
+      if(!response.ok)throw Error();
+      const items=await response.json();
+      sealedCatalogue=null;
+      if(!input.isConnected||query!==input.value.trim()||lang!==els.lang.value)return;
+      merge(items);
+      input.focus();
+      suggest();
+      onlineStatus.textContent=items.length?items.length+' Price Tracker results added to local search.':'No additional results. Try the English product name.';
+    }catch{
+      onlineStatus.textContent='Price Tracker unavailable. Check your daily allowance.';
+    }finally{online.disabled=false}
+  };
+  input.closest('.productPicker').onfocusout=e=>{
+    if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))close();
+  };
+  list.onmousedown=e=>e.preventDefault();
+  els.lang.addEventListener('change',onlineOption);
+  els.kind.addEventListener('change',()=>{if(open)suggest()});
+  sealedCatalogue??=fetch('/api/sealed').then(r=>{
+    if(!r.ok)throw Error();
+    return r.json();
+  }).catch(()=>{sealedCatalogue=null;return []});
+  function merge(rows){
+    for(const row of rows){
+      const key=productKey(row),p=merged.get(key)||titles.get(key);
+      if(p){
+        p.keywords=[p.keywords,row.name,row.keywords].filter(Boolean).join(' ');
+        p.image ||= row.image;
+      }else merged.set(key,{...row,purchaseOption:true});
+    }
+    entries=[...merged.values()].map(indexLot);
+  }
+  sealedCatalogue.then(rows=>{
+    if(!input.isConnected)return;
+    merge(rows);
+    hasFrench=rows.some(r=>r.lang==='FR');
+    loading=false;
+    if(open)suggest();
+  });
+  return ()=>{if(open)suggest()};
+}
+
+function setupLotSearch(available,stock,initial){
+  const input=$('#lotSearch'),list=$('#lotMatches'),selected=$('#lotSelected');
+  const value=form.elements.lot, entries=available.map(indexLot);
+  function summary(lot,approximate=false){
+    const src=lot.photo?.src||localized(lot).logo;
+    const supplier=[lot.supplier,lot.source].find(s=>s&&s!=='/');
+    const meta=[localized(lot).code,lot.lang,lot.day,supplier,'#'+(lot.ref||'Local '+lot.id)];
+    return `${src?`<img loading="lazy" alt="" src="${esc(src)}" onerror="this.hidden=true">`:'<span></span>'}
+      <div><b>${esc(lot.name)}</b>${approximate?'<small class="nearMatch">Similar spelling</small>':''}<small>${esc(meta.filter(Boolean).join(' · '))}</small></div>
+      <div class="lotCost"><b>${money(lot.cost/lot.qty)}</b><small>${stock(lot)} available</small></div>`;
+  }
+  const searchLots=setupMatches(input,list,select,summary);
+  function suggest(){
+    const count=searchLots(entries);
+    $('#lotCount').textContent=count?
+      count+(count===1?' matching lot':' matching lots'):
+      entries.length?'No matching lots. Try a shorter name or set code.':'No available stock.';
+  }
+  function select(lot){
+    value.value=lot?.id||'';
+    selected.hidden=!lot;
+    $('#lotPicker').hidden=!!lot;
+    if(lot){
+      selected.innerHTML=`<div class="lotResult">${summary(lot)}</div>
+        <button type="button" id="changeLot">Change lot</button>`;
+      $('#changeLot').onclick=()=>{select(null);input.focus()};
+      input.setAttribute('aria-expanded','false');
+    }else{
+      input.value='';
+      suggest();
+    }
+    form.oninput();
+    if(lot&&modal.open)form.elements.qty.focus();
+  }
+  input.oninput=suggest;
+  select(initial);
 }
 
 function entry(sale,r={}){
@@ -447,15 +863,36 @@ function entry(sale,r={}){
     : (l.left&&(!l.held||r.pending||r.note))||l.id===r.lot);
   const chooseLot=r.product&&available.length>1;
   const stock=l=>l.left+(r.id&&r.lot===l.id?r.qty:0);
-  $('h2').textContent=(r.id?'Edit ':sale?'Record ':'Add ')+(sale?'sale':'purchase');
+  modal.querySelector('h2').textContent=(r.id?'Edit ':sale?'Record ':'Add ')+(sale?'sale':'purchase');
   $('#error').textContent='';
   $('#undo').hidden=!(sale&&r.id);
   $('#undo').onclick=()=>{if(confirm('Remove this sale and restore its stock?'))send('sales/'+r.id+'/undo',{})};
   $('#save').disabled=sale&&!available.length;
   $('#fields').innerHTML=(sale?
-    `<label class="full">Purchase lot<select required name="lot">${chooseLot?'<option value="">Select the purchase lot sold</option>':r.pending?'<option value="">Choose the correct purchase to release and sell</option>':''}${available.map(l=>`<option value="${l.id}" ${r.lot===l.id?'selected':''}>#${esc(l.ref||('Local '+l.id))} · ${esc(l.name)} · ${esc(l.lang)} · ${esc(l.day)} · ${esc(l.supplier||l.source||"—")} · ${money(l.cost/l.qty)} · ${stock(l)} available</option>`).join('')}</select></label>`:
-    `<label class="full">Product name<input name="name" required value="${esc(r.name)}" placeholder="e.g. 151 Ultra-Premium Collection" list="names"></label>
-    <datalist id="names">${opts([...new Set(products.map(p=>p.name))])}</datalist>
+    `<div class="full salePicker">
+      <input type="hidden" name="lot">
+      <div id="lotPicker">
+        <label for="lotSearch">Find a purchase lot</label>
+        <input id="lotSearch" type="search" autocomplete="off" role="combobox" aria-autocomplete="list"
+          aria-controls="lotMatches" aria-expanded="false" placeholder="Product, series, code, language, supplier…">
+        <small id="lotCount" role="status"></small>
+        <div id="lotMatches" role="listbox" aria-label="Matching purchase lots"></div>
+      </div>
+      <div id="lotSelected" hidden></div>
+    </div>`:
+    `<div class="full productPicker">
+      <div class="productHeading"><label for="productSearch">Product name</label>
+        ${r.id?'':'<button id="clearProductSet" type="button" aria-label="Clear Cardex set filter" hidden></button>'}
+      </div>
+      <input id="productSearch" name="name" required autocomplete="off" value="${esc(r.name)}"
+        ${r.id?'':'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="productMatches"'}
+        placeholder="Search sealed products by name, series, code or type…">
+      <small id="productCount" role="status"></small>
+      <div id="productMatches" role="listbox" aria-label="Matching sealed products" hidden></div>
+      <button type="button" id="onlineProduct" hidden></button>
+      <small id="onlineStatus" role="status"></small>
+      <button type="button" id="manualProduct" hidden>Enter a product manually</button>
+    </div>
     <label>Language<select name="lang"><option value="">Choose language</option>${opts([...new Set(['FR','EN','JP','NL','DE','IT','ES','KR',...products.map(p=>p.lang),r.lang].filter(Boolean))])}</select></label>
     <label>Product type<select name="kind"><option value="">Unspecified</option>${opts([...new Set([...types,...products.map(p=>p.kind),r.kind].filter(Boolean))])}</select></label>
     <div class="full picker">
@@ -480,20 +917,29 @@ function entry(sale,r={}){
     const n=Number(els.qty.value);
     if(!sale){$('#preview').textContent=n?money(cents('cost')/n)+' per unit':'';return}
     const l=byId[els.lot.value];
+    $('#save').disabled=!l;
     $('#saleKind').textContent=l?kindOf(l):'—';
-    if(!l){$('#preview').textContent=chooseLot?'Select a lot to calculate profit from its actual cost.':r.pending?'Confirm the purchase key before saving.':'Add a purchase first.';return}
+    if(!l){
+      els.qty.removeAttribute('max');
+      $('#preview').textContent=!available.length?'Add a purchase first.':r.pending?'Confirm the purchase key before saving.':'Choose a lot to calculate profit.';
+      return;
+    }
     els.qty.max=stock(l);
     $('#preview').textContent='Estimated profit · '+money(cents('gross')-cents('fees')-Math.round(l.cost*n/l.qty));
   };
-  form.oninput();
+  if(sale)setupLotSearch(available,stock,byId[r.lot]||(r.product&&!chooseLot?available[0]:null));
+  else form.oninput();
   form.onsubmit=e=>{
     e.preventDefault();
+    if(sale&&!els.lot.value){$('#lotSearch').focus();return}
     const data=Object.fromEntries(new FormData(form));
     for(const k of ['qty','lot'])if(k in data)data[k]=Number(data[k]);
     for(const k of ['gross','fees','cost'])if(k in data)data[k]=cents(k);
     send(sale?'sales':'lots',{...data,id:r.id,pending:r.pending,held:!!data.held});
   };
   modal.showModal();
+  if(sale&&!els.lot.value)$('#lotSearch').focus();
+  if(!sale&&!r.id&&!r.name)$('#productSearch').focus();
 }
 load().then(()=>{
   window.addEventListener('hashchange',route);

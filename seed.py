@@ -64,7 +64,7 @@ def seed(db):
     raw=json.loads((DATA/'google.json').read_text())
     names={x['Produit ID']:x['Description'].strip() for x in records(raw['Produit List'])}
     kinds={pid:kind(name) for pid,name in names.items()}
-    kinds.update({12:'ETB',52:'Duopack',162:'Ultra Premium Collection'})
+    kinds.update({12:'ETB',52:'Duopack',159:'Tripack',162:'Ultra Premium Collection'})
     names.update(NAMES)
     lots={x['Produit_achat_id']:x for x in records(raw['Achats']) if x['Type']=='Cartes' and x['id_produit']!=45}
     sales=[x for x in records(raw['Ventes']) if x['Produit_achat_id'] in lots]
