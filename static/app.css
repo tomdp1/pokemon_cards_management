@@ -232,3 +232,93 @@ dialog:has(.salePicker,.productPicker){width:min(610px,95%)}
 .pricing td[data-label="Avg. unit cost"] small{white-space:normal;max-width:104px}
 .productHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #clearProductSet{padding:4px 9px;font-size:12px;background:#edf1fc;color:#304676}
+
+body[data-scene=stock]{
+  --sky:#89dce5;
+  --scene:url("backgrounds/pastel/lagoon.webp");
+  --left-art:url("backgrounds/pastel/131.webp");
+  --right-art:url("backgrounds/pastel/226.webp");
+  --left-detail:url("backgrounds/pastel/116.webp");
+  --right-detail:url("backgrounds/pastel/363.webp");
+}
+body[data-scene=purchases]{
+  --sky:#a6ddee;
+  --scene:url("backgrounds/pastel/spring.webp");
+  --left-art:url("backgrounds/pastel/133.webp");
+  --right-art:url("backgrounds/pastel/12.webp");
+  --left-detail:url("backgrounds/pastel/188.webp");
+  --right-detail:url("backgrounds/pastel/492.webp");
+}
+body[data-scene=sales]{
+  --sky:#f4b9ae;
+  --scene:url("backgrounds/pastel/sunset.webp");
+  --left-art:url("backgrounds/pastel/37.webp");
+  --right-art:url("backgrounds/pastel/330.webp");
+  --left-detail:url("backgrounds/pastel/27.webp");
+  --right-detail:url("backgrounds/pastel/328.webp");
+}
+body[data-scene=catalogue]{
+  --sky:#99d4c4;
+  --scene:url("backgrounds/pastel/grove.webp");
+  --left-art:url("backgrounds/pastel/1.webp");
+  --right-art:url("backgrounds/pastel/470.webp");
+  --left-detail:url("backgrounds/pastel/43.webp");
+  --right-detail:url("backgrounds/pastel/251.webp");
+}
+body[data-scene=import]{
+  --sky:#918ccf;
+  --scene:url("backgrounds/pastel/twilight.webp");
+  --left-art:url("backgrounds/pastel/196.webp");
+  --right-art:url("backgrounds/pastel/197.webp");
+  --left-detail:url("backgrounds/pastel/35.webp");
+  --right-detail:url("backgrounds/pastel/385.webp");
+}
+
+/* The painted landscape and the four illustrations scale independently. */
+body[data-scene]{isolation:isolate}
+.landscape{position:fixed;inset:0;pointer-events:none;z-index:-1;background:var(--sky) var(--scene) bottom center/100% calc(100% - 76px) no-repeat}
+body[data-scene] .wrap{width:min(1340px,94%)}
+main.wrap>.heading{
+  position:relative;min-height:clamp(172px,14vw,218px);
+  margin:0;padding:20px min(16vw,244px) 28px;gap:20px;
+}
+main.wrap>.heading::before,main.wrap>.heading::after,
+.landscape::before,.landscape::after{
+  content:"";position:absolute;pointer-events:none;
+  background:var(--left-art) center/contain no-repeat;
+  filter:drop-shadow(0 8px 5px #20395419);
+}
+main.wrap>.heading::before,main.wrap>.heading::after{top:7%;height:78%;width:min(14vw,205px)}
+main.wrap>.heading::before{left:0}
+main.wrap>.heading::after{right:0;background-image:var(--right-art)}
+.landscape::before,.landscape::after{display:none}
+@media(min-width:1370px){
+  body[data-scene] .wrap{width:min(1340px,88%)}
+  .landscape{--gutter:max(6vw,calc(50vw - 670px));--detail:min(168px,calc(var(--gutter) - 33px))}
+  .landscape::before,.landscape::after{
+    display:block;width:var(--detail);height:min(17vh,165px);
+    margin-inline:calc((var(--gutter) - var(--detail) - 16px)/2);top:42%;background-image:var(--left-detail);
+  }
+  .landscape::after{right:0;top:61%;background-image:var(--right-detail)}
+}
+main.wrap h1{font-size:clamp(31px,2.8vw,43px);line-height:1.1}
+#subtitle{max-width:500px;margin-top:9px;color:#32455a;font-weight:500;line-height:1.45}
+#add{flex:none;box-shadow:0 4px 12px #18233918}
+.workspace{background:#f5f6fa;border-radius:18px;padding:14px 0 1px;box-shadow:0 0 0 min(1.2vw,18px) #f5f6fa,0 12px 42px #0c172f24;margin-bottom:45px;min-width:0}
+.workspace>.panel:last-child{margin-bottom:4px}
+body[data-scene=import] .workspace{padding:16px}
+body[data-scene=import] .workspace>p{margin-top:0}
+@media(max-width:1050px){
+  main.wrap>.heading{padding-inline:15vw;gap:10px}
+  #subtitle{font-size:14px}
+  #add{padding:10px 14px}
+}
+@media(max-width:760px){
+  body[data-scene] .wrap{width:91%}
+  .landscape{background-size:auto calc(100% - 76px)}
+  main.wrap>.heading{display:block;text-align:center;padding:16px 0 23px}
+  main.wrap>.heading::before,main.wrap>.heading::after{width:22vw;height:min(20vw,98px);top:14px}
+  main.wrap h1{display:grid;place-items:center;min-height:min(20vw,98px);margin-inline:22vw;font-size:clamp(22px,6vw,30px)}
+  #subtitle{max-width:435px;margin:6px auto 12px;font-size:13px;line-height:1.35}
+  .workspace{border-radius:12px;padding-top:10px;box-shadow:0 0 0 8px #f5f6fa}
+}

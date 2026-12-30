@@ -4,9 +4,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Import · Sealed</title>
 <link rel="stylesheet" href="/static/app.css">
+<body data-scene="import">
+<div class="landscape" aria-hidden="true"></div>
 <header><div class="wrap"><strong class="brand">Sealed</strong><a href="/">← Stock</a></div></header>
 <main class="wrap">
 <div class="heading"><h1>Import purchases and sales</h1></div>
+<div class="workspace">
 {% if done %}<p>Workbook already imported. Manage your stock and sales in the catalogue.</p>
 {% else %}
 <p>One-time import. New entries and edits stay on this computer. Google Sheets will stay unchanged.</p>
@@ -53,4 +56,5 @@
 </form>
 {% endif %}
 {% endif %}
+</div>
 </main></html>

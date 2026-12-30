@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sealed · Pokémon collection</title>
 <link rel="stylesheet" href="/static/app.css">
+<body data-scene="stock">
+<div class="landscape" aria-hidden="true"></div>
 <header><div class="wrap">
 <strong class="brand"><svg width="36" height="38" viewBox="0 0 36 38" fill="none"><rect x="3" y="8" width="21" height="28" rx="4" transform="rotate(-10 3 8)" fill="#ffb17e"/><rect x="14" y="2" width="21" height="28" rx="4" transform="rotate(9 14 2)" fill="#ff7347" stroke="#182339" stroke-width="2"/><path fill="white" d="m22 8 2 6 6 3-7 1-3 6-1-7-6-2 6-2z"/></svg>Sealed</strong>
 <nav aria-label="Main">
@@ -15,6 +17,7 @@
 <a href="/import">Import sheet</a></div></header>
 <main class="wrap">
 <section class="heading"><div><h1></h1><p id="subtitle"></p></div><button id="add" class="primary"></button></section>
+<div class="workspace">
 <div id="selection" hidden><span></span><button id="allPurchases">Show all purchases</button></div>
 <div class="facets">
 <label>Era<select id="era"></select></label>
@@ -35,6 +38,7 @@
 <div id="content"></div>
 <footer></footer>
 </section>
+</div>
 </main>
 <dialog><form>
 <div class="heading"><h2></h2><button type="button" id="close" aria-label="Close">×</button></div>

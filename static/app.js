@@ -337,6 +337,7 @@ function route(){
 let selectedProduct=null;
 function show(index,product=null){
   tab=index;
+  document.body.dataset.scene=pages[index];
   showPrices=false;
   selectedProduct=product;
   document.querySelectorAll('nav button').forEach(b=>{
