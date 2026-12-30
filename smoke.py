@@ -167,6 +167,11 @@ if Path('data/google.json').exists():
         page.set_default_timeout(5000)
         page.goto(f'http://127.0.0.1:{server.server_port}')
         page.wait_for_selector('.sell')
+        assert page.locator('#content.pricing').is_visible()
+        assert page.input_value('#sort')=='Set · newest first'
+        page.click('#toggleMarket')
+        assert page.input_value('#sort')=='Set · newest first'
+        assert page.locator('.lotLink').first.is_visible()
         for label in ['Set · newest first','Set · oldest first','Highest total gain','Lowest total gain','Highest gain %','Lowest gain %','Highest gain per unit','Lowest gain per unit']:
             page.select_option('#sort',label=label)
             values=page.evaluate("""label => [...document.querySelectorAll('[data-stock]')].map(btn=>{
@@ -288,11 +293,11 @@ if Path('data/google.json').exists():
         page.click('#save')
         page.wait_for_selector('h1:has-text("Sales")')
         page.click('[data-page=stock]')
-        assert group.locator('.average').inner_text()=='€76.67'
+        assert page.input_value('#sort')=='Set · newest first'
+        assert group.locator('[data-label="Avg. unit cost"]').inner_text()=='€76.67'
         assert group.locator('.pill').inner_text()=='3'
         page.set_viewport_size(dict(width=390,height=800))
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
-        page.click('#toggleMarket')
         table = page.locator('#content.pricing .scroll')
         table.wait_for()
         for expanded in (False, True):

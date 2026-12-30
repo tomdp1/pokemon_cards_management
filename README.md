@@ -1,10 +1,12 @@
 # Sealed
 
-Run `uv sync` and `uv run python main.py`, then visit http://127.0.0.1:5055. The app runs locally. Back up `data/catalog.sqlite` with the app stopped. Never commit the data directory, Google service account key or .env.
+On macOS, double-click **Run Sealed.command** in Finder. It opens Stock in your default browser and reuses any running Sealed server. Keep the server’s Terminal window open while using the app. Press Control-C there to stop it.
+
+To start from a terminal, run `uv sync` and `uv run python main.py`, then visit http://127.0.0.1:5055. The app runs locally. Back up `data/catalog.sqlite` with the app stopped. Never commit the data directory, Google service account key or .env.
 
 ## Daily use
 
-[Stock](http://127.0.0.1:5055/#stock) combines available units by product name, language, type and set. The average unit cost equals the total remaining cost of those lots divided by the number of available units. Held and sold units are excluded. Stock totals use the unrounded lot balances. Select a lot count to open that product’s purchase history, including sold-out lots.
+[Stock](http://127.0.0.1:5055/#stock) opens with French shop prices, sorted by set release date, newest first. If no French products are in stock, the full inventory opens automatically. Choose **View full inventory** to see all languages and purchase lots in the same order. Both views combine available units by product name, language, type and set. The average unit cost equals the total remaining cost of those lots divided by the number of available units. Held and sold units are excluded. Stock totals use the unrounded lot balances. Select a lot count to open that product’s purchase history, including sold-out lots.
 
 [Purchases](http://127.0.0.1:5055/#purchases) shows each lot with its supplier, purchase date, total paid and remaining quantity. When selling from Stock, choose the actual lot if there are several. Record a separate sale line for each lot when a sale spans purchases.
 
@@ -64,7 +66,7 @@ Supplier uses the Achats seller when present, with the purchase platform below i
 
 ### French retail prices
 
-In **Stock**, choose **Refresh prices** to download the [PokéGator catalogue](https://pokegator.fr/api/compare?catalog=1), then **View shop prices**. Refresh is manual. The app sends no inventory data and keeps the latest successful snapshot in `data/pokegator/offers.json`.
+In **Stock**, choose **Refresh prices** to download the [PokéGator catalogue](https://pokegator.fr/api/compare?catalog=1). Refresh is manual. The app sends no inventory data and keeps the latest successful snapshot in `data/pokegator/offers.json`.
 
 The comparison uses the lowest available price per shop in mainland France, excluding shipping, preorders and listings marked damaged. The median and histogram use those shop prices. Each histogram covers that product’s lowest to highest offer in ten equal intervals. Expand it for individual shops. Retail offers are separate from recorded sales and profit.
 

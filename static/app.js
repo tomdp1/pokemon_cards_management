@@ -229,7 +229,7 @@ $('#refreshMarket').onclick=async()=>{
 function marketSummary(rows){
   const french=rows.filter(frenchStock);
   $('#coverage').textContent=french.filter(r=>r.market).length+' of '+french.length+' priced';
-  $('#toggleMarket').textContent=showPrices?'Back to stock':'View shop prices';
+  $('#toggleMarket').textContent=showPrices?'View full inventory':'View shop prices';
   $('#toggleMarket').setAttribute('aria-pressed',String(showPrices));
   const stamp=marketDate?new Date(marketDate).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Refresh to fetch prices';
   $('#marketInfo').textContent=marketError+stamp+' · Lowest in-stock offer per shop, excluding shipping. '+(showPrices?'Expand a chart for shop prices.':'');
@@ -338,7 +338,7 @@ let selectedProduct=null;
 function show(index,product=null){
   tab=index;
   document.body.dataset.scene=pages[index];
-  showPrices=false;
+  showPrices=tab===3&&lots.some(l=>l.left&&!l.held&&frenchStock(l));
   selectedProduct=product;
   document.querySelectorAll('nav button').forEach(b=>{
     b.classList.toggle('active',b.dataset.page===pages[tab]);
@@ -367,6 +367,7 @@ function show(index,product=null){
      'Set · newest first','Set · oldest first','Highest total gain','Lowest total gain',
      'Highest gain %','Lowest gain %','Highest gain per unit','Lowest gain per unit']
   ][tab]);
+  if(tab===3)sort.value='Set · newest first';
   $('#selection').hidden=!product;
   if(product)$('#selection span').textContent=[product.name,product.lang].filter(Boolean).join(' · ');
   render();
